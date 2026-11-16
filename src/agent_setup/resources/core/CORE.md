@@ -22,6 +22,17 @@ Read the applicable guideline(s), then apply them to the generated code.
 5. Add or update tests according to the project-level and submodule-level requirements.
 6. Report the files changed and verify the smallest relevant test suite.
 
+## Pre-Implementation Check
+
+Before changing project files for an implementation task, complete these checks and report the results to the user in a short progress update:
+
+- **Rules read:** List the applicable instruction files that you read. Include the project-structure rules and any task-specific fundamental instruction.
+- **Existing plans:** State which relevant plans you reviewed, or state that no relevant plan exists.
+- **Plan:** If Plan History requires a plan, create it from the complete template and save it under `.agent_rules/additional/plans/`. Report its path. If no plan is required, state that and confirm that you checked every Plan History condition.
+- **Change scope:** Summarize the files or components that you expect to change.
+
+Do not start implementation until all applicable rules have been read and every required plan has been completed and saved.
+
 ## General Rules
 
 - Inspect the existing implementation before modifying it.
@@ -42,9 +53,14 @@ Read the applicable guideline(s), then apply them to the generated code.
 
 ## Plan History
 
-- Save an implementation plan when the work is complex, the user requests one, or the project workflow requires one.
-- Follow the project's existing plan location, naming, language, and format conventions.
-- Use `.agent_rules/additional/plans/` and its template only when they fit the project conventions or the user requests them.
+- Treat work as complex when one or more of these conditions apply. Create and save an implementation plan before making changes:
+  - The task is expected to add, modify, or delete more than five files.
+  - The task includes a refactor that changes the structure or responsibilities of existing code.
+  - Plan mode is active.
+  - The user requests a plan.
+  - The project workflow requires a plan.
+- For these plans, read `.agent_rules/fundamental/plan_template_instruction.md` and use its complete template.
+- Save each plan under `.agent_rules/additional/plans/` and follow the template instruction for its filename and numbering.
 - When an existing plan is relevant, review it for prior decisions and conflicts.
 - Resolve conflicts according to the project's established process. Ask the user only when that process does not resolve the conflict.
 

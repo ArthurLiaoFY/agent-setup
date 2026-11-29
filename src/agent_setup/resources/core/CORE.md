@@ -4,6 +4,12 @@
 
 Follow these instructions for every task performed in this workspace.
 
+## Start Every Task
+
+At the start of every task, read this file and `.agent_rules/additional/lesson_learned/INDEX.md`.
+Use the index to identify lessons that match the task. Read each matching lesson before taking
+action. Do not wait until implementation starts to load these instructions.
+
 ## Code Implementation
 
 When the user asks to implement, modify, add, refactor, or generate code, consult the project structure guidelines before changing files:

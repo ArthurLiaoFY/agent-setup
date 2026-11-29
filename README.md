@@ -17,7 +17,9 @@ src/agent_setup/resources/
     │       ├── project-level.md
     │       └── submodule-level.md
     └── additional/
-        └── task_objective.md
+        ├── task_objective.md
+        └── lesson_learned/
+            └── INDEX.md
 
 # agent-setup
 
@@ -160,12 +162,14 @@ preserved and removed from the installation manifest.
 ```bash
 agent-setup status /path/to/project
 agent-setup plan add "Optimize installer" /path/to/project
-agent-setup lesson add "Installer rollback" /path/to/project
+agent-setup lesson add "Installer rollback" --trigger "When handling installer rollback" --rule "Restore prior files if an installation step fails" /path/to/project
+agent-setup lesson sync /path/to/project
 agent-setup uninstall /path/to/project
 ```
 
-Plan and lesson files receive sequential identifiers. Uninstall removes unchanged managed files and
-preserves files that users have modified.
+Plan and lesson files receive sequential identifiers. New lessons require a trigger and a short
+prevention rule. The lesson command updates `INDEX.md`; `lesson sync` rebuilds it after lesson edits.
+Uninstall removes unchanged managed files and preserves files that users have modified.
 
 ## Rebuild after updating Agent resources
 

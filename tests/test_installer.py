@@ -149,6 +149,28 @@ def test_installed_adapter_references_installed_core(tmp_path: Path) -> None:
     assert ".agent_rules/CORE.md" in entry.read_text()
 
 
+def test_all_adapters_require_task_start_lesson_loading(tmp_path: Path) -> None:
+    destinations = {
+        "codex": "AGENTS.md",
+        "claude": "CLAUDE.md",
+        "copilot": ".github/copilot-instructions.md",
+    }
+    for profile, relative in destinations.items():
+        install(profile, tmp_path)
+        content = (tmp_path / relative).read_text(encoding="utf-8")
+        assert ".agent_rules/CORE.md" in content or profile == "claude"
+        assert ".agent_rules/additional/lesson_learned/INDEX.md" in content
+        assert "At the start of every task" in content
+
+
+def test_install_includes_lesson_index_template(tmp_path: Path) -> None:
+    install("codex", tmp_path)
+
+    index = tmp_path / ".agent_rules" / "additional" / "lesson_learned" / "INDEX.md"
+    assert index.is_file()
+    assert "Read this index at the start of every task" in index.read_text(encoding="utf-8")
+
+
 def test_repeated_install_overwrites_managed_files(tmp_path: Path) -> None:
     install("codex", tmp_path)
     destination = tmp_path / "AGENTS.md"
@@ -221,6 +243,17 @@ def test_existing_additional_is_preserved(tmp_path: Path) -> None:
 
     assert rule.read_text() == "user objective"
     assert rule in written.preserved
+
+
+def test_existing_lesson_index_is_preserved(tmp_path: Path) -> None:
+    index = tmp_path / ".agent_rules" / "additional" / "lesson_learned" / "INDEX.md"
+    index.parent.mkdir(parents=True)
+    index.write_text("project lesson index")
+
+    written = install("codex", tmp_path)
+
+    assert index.read_text() == "project lesson index"
+    assert index in written.preserved
 
 
 def test_missing_additional_is_installed(tmp_path: Path) -> None:
@@ -329,19 +362,25 @@ def test_claude_adapter_uses_native_core_import() -> None:
     content = source.read_text()
     assert "@.agent_rules/CORE.md" in content
     assert content.count("@.agent_rules/CORE.md") == 1
+    assert "At the start of every task" in content
+    assert ".agent_rules/additional/lesson_learned/INDEX.md" in content
 
 
 def test_codex_adapter_explicitly_reads_core() -> None:
     source = Path(__file__).parents[1] / "src/agent_setup/resources/adapters/codex/AGENTS.md"
     content = source.read_text()
-    assert "Read `.agent_rules/CORE.md`" in content
+    assert "At the start of every task" in content
+    assert "`.agent_rules/CORE.md`" in content
+    assert ".agent_rules/additional/lesson_learned/INDEX.md" in content
     assert "# Scope" not in content
 
 
 def test_copilot_adapter_explicitly_reads_core() -> None:
     source = Path(__file__).parents[1] / "src/agent_setup/resources/adapters/copilot/copilot-instructions.md"
     content = source.read_text()
-    assert "Read `.agent_rules/CORE.md`" in content
+    assert "At the start of every task" in content
+    assert "`.agent_rules/CORE.md`" in content
+    assert ".agent_rules/additional/lesson_learned/INDEX.md" in content
     assert "# Scope" not in content
 
 

@@ -155,11 +155,14 @@ agent-setup install --claude --global
 ```bash
 agent-setup status /path/to/project
 agent-setup plan add "Optimize installer" /path/to/project
-agent-setup lesson add "Installer rollback" /path/to/project
+agent-setup lesson add "Installer rollback" --trigger "處理安裝回復時" --rule "安裝步驟失敗時還原先前檔案" /path/to/project
+agent-setup lesson sync /path/to/project
 agent-setup uninstall /path/to/project
 ```
 
-Plan 與 Lesson 會使用連續編號。解除安裝只會刪除未修改的管理檔案，並保留使用者修改過的檔案。
+Plan 與 Lesson 會使用連續編號。新增 Lesson 時必須提供觸發情境和簡短預防規則。
+Lesson 命令會更新 `INDEX.md`；修改既有 lesson 後，執行 `lesson sync` 重新產生索引。
+解除安裝只會刪除未修改的管理檔案，並保留使用者修改過的檔案。
 
 ## 確認安裝結果
 

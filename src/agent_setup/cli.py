@@ -8,7 +8,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from .installer import InstallError, install, profiles_requested, read_install_manifest
-from .knowledge import create_lesson, create_plan
+from .knowledge import create_lesson, create_plan, sync_lessons
 from .manifest import (
     ADDITIONAL_DESTINATION,
     ADAPTER_DESTINATIONS,
@@ -64,7 +64,11 @@ def build_parser() -> argparse.ArgumentParser:
     lesson_commands = lesson_parser.add_subparsers(dest="lesson_command", required=True)
     lesson_add = lesson_commands.add_parser("add", help="Create the next lesson")
     lesson_add.add_argument("name")
+    lesson_add.add_argument("--trigger", required=True, help="Task situations that activate this lesson")
+    lesson_add.add_argument("--rule", required=True, help="Short prevention rule for the lesson index")
     lesson_add.add_argument("path", nargs="?", type=Path)
+    lesson_sync = lesson_commands.add_parser("sync", help="Rebuild the lesson index")
+    lesson_sync.add_argument("path", nargs="?", type=Path)
 
     status_parser = commands.add_parser("status", help="Show an agent-rule installation")
     status_parser.add_argument("path", nargs="?", type=Path)
@@ -76,8 +80,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    _normalize_lesson_add_path(arguments)
     try:
-        args = parser.parse_args(argv)
+        args = parser.parse_args(arguments)
     except SystemExit as error:
         return 0 if error.code == 0 else 1
 
@@ -92,8 +98,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "lesson":
         target = args.path.expanduser() if args.path else Path.cwd()
         try:
-            print(create_lesson(target, args.name))
-        except (InstallError, OSError) as error:
+            if args.lesson_command == "add":
+                destination = create_lesson(target, args.name, args.trigger, args.rule)
+            else:
+                destination = sync_lessons(target)
+            print(destination)
+        except (InstallError, OSError, UnicodeError) as error:
             print(f"agent-setup: error: {error}", file=sys.stderr)
             return 1
         return 0
@@ -200,6 +210,19 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     return 0
+
+
+def _normalize_lesson_add_path(arguments: list[str]) -> None:
+    """Allow the optional lesson path after the required metadata options."""
+    if len(arguments) < 2 or arguments[:2] != ["lesson", "add"]:
+        return
+    try:
+        rule_option = arguments.index("--rule", 3)
+    except ValueError:
+        return
+    if arguments[3].startswith("--") and rule_option + 2 == len(arguments) - 1:
+        path = arguments.pop()
+        arguments.insert(3, path)
 
 
 def _resource_file_paths(directory, prefix: Path = Path()) -> list[Path]:

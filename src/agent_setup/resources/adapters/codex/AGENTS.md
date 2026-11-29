@@ -1,4 +1,8 @@
 # Agent Instructions
 
-The shared core and project rules are installed under `.agent_rules/`. Read `.agent_rules/CORE.md`
-before starting implementation, and follow the rules linked from that entry.
+At the start of every task, read `.agent_rules/CORE.md` and
+`.agent_rules/additional/lesson_learned/INDEX.md`. Read each matching full lesson before taking
+action. Do not wait until implementation starts.
+
+The shared core and project rules are installed under `.agent_rules/`. Follow the rules linked
+from `.agent_rules/CORE.md`.

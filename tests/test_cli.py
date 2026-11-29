@@ -45,8 +45,60 @@ def test_cli_creates_next_numbered_lesson(tmp_path: Path) -> None:
     lesson_directory.mkdir(parents=True, exist_ok=True)
     (lesson_directory / "LESSON-0001.md").write_text("old lesson")
 
-    assert main(["lesson", "add", "Installer update", str(tmp_path)]) == 0
-    assert (lesson_directory / "LESSON-0002-installer-update.md").is_file()
+    assert main([
+        "lesson", "add", "Installer update",
+        "--trigger", "When updating installed resources",
+        "--rule", "Check ownership before replacing project files",
+        str(tmp_path),
+    ]) == 0
+    lesson = lesson_directory / "LESSON-0002-installer-update.md"
+    assert lesson.is_file()
+    content = lesson.read_text(encoding="utf-8")
+    assert "## Trigger\n\n- When updating installed resources" in content
+    assert "## Prevention Rule\n\n- Check ownership before replacing project files" in content
+    index = (lesson_directory / "INDEX.md").read_text(encoding="utf-8")
+    assert "LESSON-0002-installer-update.md" in index
+    assert "When updating installed resources" in index
+    assert "Check ownership before replacing project files" in index
+    assert "LESSON-0001.md" in index
+
+
+def test_cli_lesson_add_requires_trigger_and_rule(tmp_path: Path, capsys) -> None:
+    assert main(["lesson", "add", "Incomplete lesson", str(tmp_path)]) == 1
+    assert not (tmp_path / ".agent_rules" / "additional" / "lesson_learned").exists()
+    assert "--trigger" in capsys.readouterr().err
+
+
+def test_cli_lesson_add_rejects_empty_metadata(tmp_path: Path, capsys) -> None:
+    assert main([
+        "lesson", "add", "Incomplete lesson", str(tmp_path),
+        "--trigger", " ", "--rule", " ",
+    ]) == 1
+    assert not (tmp_path / ".agent_rules" / "additional" / "lesson_learned" / "LESSON-0001-incomplete-lesson.md").exists()
+    assert "must not be empty" in capsys.readouterr().err
+
+
+def test_cli_lesson_sync_indexes_metadata_and_legacy_files(tmp_path: Path, capsys) -> None:
+    lesson_directory = tmp_path / ".agent_rules" / "additional" / "lesson_learned"
+    lesson_directory.mkdir(parents=True)
+    (lesson_directory / "LESSON-0001-old-note.md").write_text(
+        "# LESSON-0001 Old Note\n\nLegacy note with no structured fields.\n",
+        encoding="utf-8",
+    )
+    (lesson_directory / "LESSON-0002-current.md").write_text(
+        "# LESSON-0002 Current\n\n"
+        "## Trigger\n\n- When a value contains |\n\n"
+        "## Prevention Rule\n\n- Escape | characters in index cells\n",
+        encoding="utf-8",
+    )
+
+    assert main(["lesson", "sync", str(tmp_path)]) == 0
+    assert "INDEX.md" in capsys.readouterr().out
+    index = (lesson_directory / "INDEX.md").read_text(encoding="utf-8")
+    assert "[LESSON-0001 Old Note](LESSON-0001-old-note.md)" in index
+    assert "Legacy lesson; review LESSON-0001-old-note.md when relevant." in index
+    assert "When a value contains \\|" in index
+    assert "Escape \\| characters in index cells" in index
 
 
 def test_cli_status_and_uninstall(tmp_path: Path, capsys) -> None:

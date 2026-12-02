@@ -2,7 +2,17 @@ from pathlib import Path
 import hashlib
 import json
 
+import pytest
+
+import agent_setup.cli as cli_module
 from agent_setup.cli import main
+from agent_setup.installer import InstallError
+
+
+@pytest.fixture(autouse=True)
+def mock_openspec_setup(monkeypatch) -> None:
+    monkeypatch.setattr(cli_module, "ensure_openspec_cli", lambda: ("openspec", "", ""))
+    monkeypatch.setattr(cli_module, "initialize_openspec", lambda *args, **kwargs: ("", ""))
 
 
 def test_cli_requires_profile() -> None:
@@ -13,6 +23,36 @@ def test_cli_accepts_exactly_one_profile(tmp_path: Path, capsys) -> None:
     assert main(["install", "--codex", str(tmp_path)]) == 0
     output = capsys.readouterr().out
     assert "AGENTS.md" in output
+
+
+def test_cli_install_initializes_openspec_for_selected_profile(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    calls = []
+
+    def initialize(profile, target, **kwargs):
+        calls.append((profile, target, kwargs))
+        return "OpenSpec ready\n", ""
+
+    monkeypatch.setattr(cli_module, "initialize_openspec", initialize)
+
+    assert main(["install", "--copilot", str(tmp_path)]) == 0
+
+    assert calls == [("copilot", tmp_path, {"scope": "project", "executable": "openspec"})]
+
+
+def test_cli_requires_openspec_before_writing_rules(tmp_path: Path, monkeypatch, capsys) -> None:
+    def missing_cli():
+        raise InstallError("OpenSpec standalone installation failed")
+
+    monkeypatch.setattr(cli_module, "ensure_openspec_cli", missing_cli)
+    target = tmp_path / "project"
+
+    assert main(["install", "--codex", str(target)]) == 1
+
+    assert not target.exists()
+    assert "OpenSpec standalone installation failed" in capsys.readouterr().err
 
 
 def test_cli_rejects_multiple_profiles(tmp_path: Path) -> None:

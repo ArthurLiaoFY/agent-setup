@@ -70,6 +70,16 @@ Do not start implementation until all applicable rules have been read and every 
 - When an existing plan is relevant, review it for prior decisions and conflicts.
 - Resolve conflicts according to the project's established process. Ask the user only when that process does not resolve the conflict.
 
+## Specifications
+
+- Keep specifications separate from implementation plans. Plans record the scope and steps for a unit of implementation work. Specifications record the system's expected behavior and requirements.
+- When the user asks to define or update a specification, use the installed OpenSpec proposal skill and follow the OpenSpec project schema. Use the active assistant's skill invocation syntax. For Codex, invoke `$openspec-propose`.
+- Review existing OpenSpec specifications and active changes before defining a specification. Let OpenSpec create and manage its specification artifacts.
+- Before completing OpenSpec proposal work, compare its confirmed decisions with `.agent_rules/additional/task_objective.md`. Update the objective if the work establishes or changes the project's overall purpose, scope, constraints, or success criteria. Keep feature-specific requirements and acceptance criteria in OpenSpec.
+- If it is unclear whether a proposed change affects the project-level objective, ask the user before changing the objective.
+- A specification request does not replace Plan History. Create a numbered implementation plan only when a Plan History condition independently requires one.
+- If the OpenSpec skill or CLI is unavailable, tell the user that OpenSpec setup is required. Do not turn the specification request into a numbered implementation plan.
+
 ## Lesson Learned
 
 - Review `.agent_rules/fundamental/lesson_learned_instruction.md` before recording a lesson.

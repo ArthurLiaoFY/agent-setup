@@ -122,6 +122,16 @@ agent-setup install --codex
 
 每次安裝只能選擇一種 Agent profile。若要安裝多種設定，請分別執行對應指令。
 
+若找不到 OpenSpec CLI，`agent-setup install` 會使用 OpenSpec 官方 standalone 安裝器，將 CLI 安裝到使用者目錄
+（不需要 Node.js，也不會修改 shell 啟動設定）。詳細資訊請見[OpenSpec 官方安裝說明](https://github.com/Fission-AI/OpenSpec/blob/main/docs/installation.md)。
+指定專案目錄時，
+agent-setup 會在該專案初始化 OpenSpec，並為所選 profile 安裝核心 workflow skills；這也會建立
+專案的 `openspec/` 規格目錄。使用 `--global` 時，會將 Claude 的 OpenSpec skills 安裝到使用者層級。
+這些 skill 與規格檔由 OpenSpec 管理，`agent-setup uninstall` 不會刪除它們。
+
+安裝的 CORE 規則會保留 plan 與 spec 的區別。使用者要求定義或更新 spec 時，Agent 會使用
+OpenSpec proposal skill。`openspec init` 的輸出會列出目前 Agent 的呼叫方式。
+
 ## 其他選項
 
 不切換目錄，直接指定目標專案。

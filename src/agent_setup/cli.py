@@ -16,6 +16,7 @@ from .manifest import (
     FUNDAMENTAL_DESTINATION,
     RETIRED_MANAGED_FILES,
 )
+from .openspec_setup import ensure_openspec_cli, initialize_openspec
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -192,6 +193,17 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
+        openspec_cli, installer_stdout, installer_stderr = ensure_openspec_cli()
+    except InstallError as error:
+        print(f"agent-setup: error: {error}", file=sys.stderr)
+        return 1
+    if installer_stdout:
+        print(installer_stdout, end="" if installer_stdout.endswith("\n") else "\n")
+    if installer_stderr:
+        print(installer_stderr, file=sys.stderr, end="" if installer_stderr.endswith("\n") else "\n")
+
+    openspec_scope = "global" if args.global_install else "project"
+    try:
         for target in targets:
             for profile in profiles:
                 result = install(profile, target)
@@ -205,6 +217,24 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"Removed obsolete {path}")
                 if not result and not result.removed:
                     print(f"{profile}: no changes")
+                try:
+                    stdout, stderr = initialize_openspec(
+                        profile,
+                        target,
+                        scope=openspec_scope,
+                        executable=openspec_cli,
+                    )
+                except InstallError as error:
+                    print(
+                        "agent-setup: error: agent instructions were installed, "
+                        f"but OpenSpec setup failed: {error}",
+                        file=sys.stderr,
+                    )
+                    return 1
+                if stdout:
+                    print(stdout, end="" if stdout.endswith("\n") else "\n")
+                if stderr:
+                    print(stderr, file=sys.stderr, end="" if stderr.endswith("\n") else "\n")
     except (InstallError, OSError) as error:
         print(f"agent-setup: error: {error}", file=sys.stderr)
         return 1

@@ -273,6 +273,23 @@ def test_missing_additional_is_installed(tmp_path: Path) -> None:
     assert not (tmp_path / ".agent_rules" / "additional" / "lesson_learned.md").exists()
 
 
+def test_core_keeps_plans_and_specs_separate(tmp_path: Path) -> None:
+    install("codex", tmp_path)
+
+    core = (tmp_path / ".agent_rules" / "CORE.md").read_text(encoding="utf-8")
+    objective_instruction = (
+        tmp_path / ".agent_rules" / "fundamental" / "task_objective_instruction.md"
+    ).read_text(encoding="utf-8")
+
+    assert "Keep specifications separate from implementation plans." in core
+    assert "use the installed OpenSpec proposal skill" in core
+    assert "A specification request does not replace Plan History." in core
+    assert "Before completing OpenSpec proposal work, compare its confirmed decisions" in core
+    assert "Keep feature-specific requirements and acceptance criteria in OpenSpec." in core
+    assert "compare the confirmed decisions with the current objective" in objective_instruction
+    assert "Do not infer an objective change from a feature request alone." in objective_instruction
+
+
 def test_reinstall_removes_unchanged_retired_managed_files(tmp_path: Path) -> None:
     install("codex", tmp_path)
     manifest = tmp_path / ".agent_rules" / "manifest.json"

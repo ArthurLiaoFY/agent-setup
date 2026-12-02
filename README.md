@@ -137,6 +137,18 @@ Only one Agent profile can be selected per command:
 agent-setup install --claude
 ```
 
+If the OpenSpec CLI is missing, `agent-setup install` installs the official standalone CLI in the
+user's local binary directory (no Node.js or shell profile changes required). See the
+[OpenSpec installation docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/installation.md)
+for details. For a project target, agent-setup initializes OpenSpec in that project and installs
+the core workflow skills for the selected profile. This also creates the project's `openspec/`
+specification structure. For `--global`, agent-setup installs Claude's OpenSpec skills globally.
+OpenSpec owns these skill and specification files; `agent-setup uninstall` does not remove them.
+
+The installed CORE rules keep implementation plans and specifications separate. When you ask an
+Agent to define or update a specification, it uses the OpenSpec proposal skill. The `openspec init`
+output shows the invocation syntax for the selected Agent.
+
 Run the command separately for each Agent:
 
 ```bash
